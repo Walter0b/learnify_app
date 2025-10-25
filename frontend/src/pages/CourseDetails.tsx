@@ -1,4 +1,6 @@
+// pages/CourseDetails.tsx
 import React from 'react'
+import { Link } from 'react-router-dom'
 import LessonList from '../components/LessonList'
 import Card from '../components/Card'
 import Button from '../components/Button'
@@ -6,13 +8,12 @@ import type { Lesson } from '../types/lesson'
 import type { Course } from '../types/course'
 
 interface CourseDetailsProps {
-    course?: Course 
-    lessons?: Lesson[]
+    course: Course
+    lessons: Lesson[]
 }
 
 export const CourseDetails: React.FC<CourseDetailsProps> = ({ course, lessons }) => {
-    const lessonIndex = 0
-    const featuredLesson = lessons && lessons.length > 0 ? lessons[lessonIndex] : null
+    const featuredLesson = lessons?.[0] ?? null
 
     return (
         <div className="animate-fade-in max-w-4xl mx-auto space-y-8">
@@ -35,10 +36,19 @@ export const CourseDetails: React.FC<CourseDetailsProps> = ({ course, lessons })
                             {course?.difficulty || 'Beginner Friendly'}
                         </span>
                         <span className="text-gray-600 dark:text-gray-400 text-sm">
-                            ⏱️ {lessons?.length || 0} lessons
+                            ⏱️ {lessons?.length ?? 0} lessons
                         </span>
                     </div>
-                    <Button variant="primary">Enroll Now</Button>
+
+                    {featuredLesson ? (
+                        <Link to={`/lessons/${featuredLesson.id}`}>
+                            <Button variant="primary">Start First Lesson</Button>
+                        </Link>
+                    ) : (
+                        <Button variant="primary">
+                            No Lessons Available
+                        </Button>
+                    )}
                 </div>
             </Card>
 
@@ -51,6 +61,9 @@ export const CourseDetails: React.FC<CourseDetailsProps> = ({ course, lessons })
                     <p className="text-gray-600 dark:text-gray-400 mb-4">
                         {featuredLesson.content || 'Lesson content goes here.'}
                     </p>
+                    <Link to={`/lessons/${featuredLesson.id}`} className="inline-block">
+                        <Button variant="secondary">Open Lesson</Button>
+                    </Link>
                 </Card>
             )}
 
@@ -59,7 +72,16 @@ export const CourseDetails: React.FC<CourseDetailsProps> = ({ course, lessons })
                 <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
                     All Lessons
                 </h2>
-                <LessonList lessons={lessons || []} />
+
+                {lessons && lessons.length > 0 ? (
+                    <LessonList lessons={lessons} />
+                ) : (
+                    <Card>
+                        <p className="text-gray-600 dark:text-gray-400">
+                            This course doesn’t have any lessons yet.
+                        </p>
+                    </Card>
+                )}
             </div>
 
             {/* About Section */}

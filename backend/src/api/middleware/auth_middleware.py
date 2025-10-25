@@ -1,4 +1,3 @@
-# ⚠️ PARTIAL: Basic structure, needs completion
 from functools import wraps
 from flask import request, jsonify
 from config import Config
@@ -10,23 +9,52 @@ def require_api_key(f):
 
     Checks for 'Authorization' header with format: 'Bearer YOUR_API_KEY'
     Returns 401 if missing or invalid
-
-    TODO: Complete this middleware
-    - Extract the Authorization header from request
-    - Check if header exists and starts with 'Bearer '
-    - Extract the API key (token after 'Bearer ')
-    - Validate against Config.VALID_API_KEYS
-    - Return proper error responses for missing/invalid keys
     """
     @wraps(f)
     def decorated_function(*args, **kwargs):
-        # TODO: Implement API key validation logic here
-        # Currently returns 401 for all requests since validation is not implemented
-        return jsonify({
-            'error': {
-                'code': 'API_KEY_VALIDATION_NOT_IMPLEMENTED',
-                'message': 'API key validation has not been implemented yet'
-            }
-        }), 401
+        
+        auth_header = request.headers.get('Authorization')
+        
+        
+        if not auth_header:
+            return jsonify({
+                'error': {
+                    'code': 'MISSING_API_KEY',
+                    'message': 'Authorization header is required'
+                }
+            }), 401
+        
+        
+        if not auth_header.startswith('Bearer '):
+            return jsonify({
+                'error': {
+                    'code': 'INVALID_AUTH_FORMAT',
+                    'message': 'Authorization header must be in format: Bearer YOUR_API_KEY'
+                }
+            }), 401
+        
+        
+        api_key = auth_header[7:]  
+        
+        
+        if not api_key:
+            return jsonify({
+                'error': {
+                    'code': 'MISSING_API_KEY',
+                    'message': 'API key cannot be empty'
+                }
+            }), 401
+        
+        
+        if api_key not in Config.VALID_API_KEYS:
+            return jsonify({
+                'error': {
+                    'code': 'INVALID_API_KEY',
+                    'message': 'The provided API key is invalid'
+                }
+            }), 401
+        
+        
+        return f(*args, **kwargs)
 
     return decorated_function
